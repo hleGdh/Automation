@@ -414,7 +414,7 @@
         }
 
         /* Reliable tapping on iPhone Safari */
-        #btn-sign, #btn-unlock, #btn-gmail, #btn-download, #btn-copy, #btn-email {
+        #btn-share-json, #btn-clear-profile {
             position: relative;
             z-index: 20;
             pointer-events: auto;
@@ -657,28 +657,14 @@
             </div>
         </form>
 
-        <!-- 3. Signature & Confirmation Panel -->
+        <!-- 3. Declaration -->
         <section class="card">
             <h2 class="card-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                Declaration & Sign
+                Declaration
             </h2>
             <div class="sig-box" id="sig-text-display">
-                <!-- Confirmation Text -->
-            </div>
-            <div class="sig-status-row">
-                <button type="button" id="btn-sign" class="btn-primary" onclick="signAndConfirm(); return false;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                    Sign & Confirm
-                </button>
-                <button type="button" id="btn-unlock" onclick="unlockForm(); return false;" style="display: none;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-                    Modify / Unlock Form
-                </button>
-                <div class="status-badge unsigned" id="badge-sig-status">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    Not Signed
-                </div>
+                I confirm this daily work update is accurate and submitted by me. Tapping Share JSON Attachment records this confirmation date and time in the JSON report.
             </div>
         </section>
 
@@ -689,27 +675,17 @@
                 Send Daily Update
             </h2>
             <div class="actions-row">
-
-                <button type="button" id="btn-gmail" class="btn-primary" onclick="openGmailCompose(); return false;" disabled>
+                <button type="button" id="btn-share-json" class="btn-primary">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                     Share JSON Attachment
                 </button>
-                <!-- <a href="#" id="btn-email" class="btn" style="pointer-events: none; opacity: 0.5;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    Default Email App
-                </a>
-                <button type="button" id="btn-download" onclick="downloadJson(); return false;" disabled>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    Download JSON Attachment
-                </button>
-                <button type="button" id="btn-copy" onclick="copyJson(); return false;" disabled>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                    Copy JSON payload
-                </button> -->
-                <button type="button" id="btn-clear-profile" onclick="clearSavedProfile(); return false;">
-                    Clear Saved Details
+                <button type="button" id="btn-clear-profile">
+                    Clear Saved Data
                 </button>
             </div>
+            <p id="share-help" style="margin-top: 0.9rem; color: var(--text-muted); font-size: 0.82rem;">
+                Choose Gmail, Zoho Mail, Apple Mail, or another mail app from the device share sheet. The generated report is shared as a .json attachment.
+            </p>
         </section>
     </main>
 
@@ -741,8 +717,6 @@
         const appVersion = "0.2.0";
 
         // State variables
-        let isSigned = false;
-        let signedAt = null;
 
         // --- 2. Storage Helpers (Cookie with LocalStorage fallback) ---
         function setCookie(name, value, days = 365) {
@@ -863,12 +837,11 @@
                 // Save to storage on input change
                 input.addEventListener("input", () => {
                     saveProfileField(field.cookie, input.value.trim());
-                    resetSignature();
                 });
             });
 
             // Add reset listener to date
-            document.getElementById("report-date").addEventListener("change", resetSignature);
+
 
             // Add reset and error-clear listeners to all inputs/selects/textareas
             document.querySelectorAll("input, textarea, select").forEach(el => {
@@ -878,15 +851,17 @@
                 };
                 el.addEventListener("input", () => {
                     clearError();
-                    resetSignature();
                 });
                 el.addEventListener("change", () => {
                     clearError();
-                    resetSignature();
                 });
             });
 
-            // Button actions
+            // Button actions. addEventListener is more reliable than inline onclick on iOS Safari.
+            const shareButton = document.getElementById("btn-share-json");
+            const clearButton = document.getElementById("btn-clear-profile");
+            shareButton.addEventListener("click", shareJsonAttachment, { passive: false });
+            clearButton.addEventListener("click", clearSavedProfile, { passive: false });
         }
 
         // Run setup immediately if DOM is ready, or wait for loading
@@ -896,131 +871,42 @@
             initializeForm();
         }
 
-        // --- 4. Signature & Form Locking ---
-        function signAndConfirm() {
-            // Validate Profile details
+        // --- 4. Validation ---
+        function validateReportForm() {
             let isValid = true;
-            const profileIds = ["emp-name", "emp-id", "emp-dept", "emp-manager", "report-date", "destination-email"];
-            profileIds.forEach(id => {
-                const group = document.getElementById("group-" + id.replace("emp-", ""));
+            const requiredProfileIds = ["emp-name", "emp-id", "emp-dept", "emp-manager", "report-date", "destination-email"];
+
+            requiredProfileIds.forEach(function(id) {
                 const field = document.getElementById(id);
-                const val = field.value.trim();
-                const invalidEmail = id === "destination-email" && !field.checkValidity();
-                if (!val || invalidEmail) {
-                    group.classList.add("has-error");
-                    isValid = false;
-                } else {
-                    group.classList.remove("has-error");
-                }
+                const group = field ? field.closest(".form-group") : null;
+                const value = field ? field.value.trim() : "";
+                const invalidEmail = id === "destination-email" && field && !field.checkValidity();
+                const invalid = !value || invalidEmail;
+                if (group) group.classList.toggle("has-error", invalid);
+                if (invalid) isValid = false;
             });
 
-            // Validate Slot inputs
             for (let i = 1; i <= timeSlots.length; i++) {
-                const taskVal = document.getElementById(`task-${i}`).value.trim();
-                const descVal = document.getElementById(`desc-${i}`).value.trim();
-
-                const taskGroup = document.getElementById(`group-task-${i}`);
-                if (!taskVal) {
-                    taskGroup.classList.add("has-error");
-                    isValid = false;
-                } else {
-                    taskGroup.classList.remove("has-error");
-                }
-
-                const descGroup = document.getElementById(`group-desc-${i}`);
-                if (!descVal) {
-                    descGroup.classList.add("has-error");
-                    isValid = false;
-                } else {
-                    descGroup.classList.remove("has-error");
-                }
+                ["task", "desc"].forEach(function(prefix) {
+                    const field = document.getElementById(`${prefix}-${i}`);
+                    const group = field ? field.closest(".form-group") : null;
+                    const invalid = !field || !field.value.trim();
+                    if (group) group.classList.toggle("has-error", invalid);
+                    if (invalid) isValid = false;
+                });
             }
 
             if (!isValid) {
                 const firstInvalid = document.querySelector(".form-group.has-error input, .form-group.has-error textarea, .form-group.has-error select");
                 if (firstInvalid) {
-                    try { firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { firstInvalid.scrollIntoView(); }
-                    setTimeout(function () { try { firstInvalid.focus(); } catch (e) {} }, 350);
+                    try { firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" }); }
+                    catch (e) { firstInvalid.scrollIntoView(); }
+                    setTimeout(function() { try { firstInvalid.focus(); } catch (e) {} }, 300);
                 }
-                alert("Please complete every required employee field, enter a valid destination email, and fill all five Task / Activity and Description fields before signing.");
-                return;
+                alert("Please complete all employee details, enter a valid destination email, and fill the Task / Activity and Description fields for all five time periods.");
+                return false;
             }
-
-            isSigned = true;
-            signedAt = new Date();
-
-            // UI changes
-            document.getElementById("badge-sig-status").className = "status-badge signed";
-            document.getElementById("badge-sig-status").innerHTML = `
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                Signed on ${signedAt.toLocaleTimeString()}
-            `;
-            document.getElementById("btn-sign").style.display = "none";
-            document.getElementById("btn-unlock").style.display = "inline-flex";
-
-            // Disable all fields
-            disableAllFields(true);
-
-            // Enable Actions
-            toggleActions(true);
-
-            // Update Email mailto Link
-            updateMailtoLink();
-        }
-
-        function unlockForm() {
-            isSigned = false;
-            signedAt = null;
-
-            // UI changes
-            document.getElementById("badge-sig-status").className = "status-badge unsigned";
-            document.getElementById("badge-sig-status").innerHTML = `
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Not Signed
-            `;
-            document.getElementById("btn-sign").style.display = "inline-flex";
-            document.getElementById("btn-unlock").style.display = "none";
-
-            // Enable all fields
-            disableAllFields(false);
-
-            // Disable Actions
-            toggleActions(false);
-        }
-
-        function resetSignature() {
-            if (isSigned) {
-                unlockForm();
-            }
-        }
-
-        function disableAllFields(disable) {
-            const selectors = "input, textarea, select";
-            document.querySelectorAll(selectors).forEach(el => {
-                el.disabled = disable;
-            });
-        }
-
-        function toggleActions(enable) {
-            const gmailBtn = document.getElementById("btn-gmail");
-            const emailBtn = document.getElementById("btn-email");
-            const downloadBtn = document.getElementById("btn-download");
-            const copyBtn = document.getElementById("btn-copy");
-
-            if (enable) {
-                gmailBtn.disabled = false;
-                emailBtn.style.pointerEvents = "auto";
-                emailBtn.style.opacity = "1";
-                downloadBtn.disabled = false;
-                copyBtn.disabled = false;
-            } else {
-                gmailBtn.disabled = true;
-                emailBtn.removeAttribute("href");
-                emailBtn.style.pointerEvents = "none";
-                emailBtn.style.opacity = "0.5";
-                downloadBtn.disabled = true;
-                copyBtn.disabled = true;
-            }
+            return true;
         }
 
         // --- 5. JSON Generator ---
@@ -1031,7 +917,7 @@
             const empName = document.getElementById("emp-name").value.trim();
             const empDept = document.getElementById("emp-dept").value.trim();
             const manager = document.getElementById("emp-manager").value.trim();
-            const signTime = signedAt || now;
+            const signTime = now;
 
             const workUpdates = [];
             document.querySelectorAll("#slots-container .slot-card").forEach(function(card, index) {
@@ -1099,7 +985,6 @@
                 const el = document.getElementById(id);
                 if (el) el.value = "";
             });
-            resetSignature();
             alert("Saved employee and destination email details have been cleared from this browser.");
         }
 
@@ -1110,98 +995,71 @@
                 `Date: ${report.reportDate}\n` +
                 `Reporting Manager: ${report.reportingManager}\n` +
                 `Send To: ${report.destinationEmail}\n\n` +
-                `The signed JSON report is attached/shared separately.\n` +
-                `Please do not edit the JSON file.`;
+                `The complete signed worklog is attached as a JSON file.`;
         }
 
-        function isIOSDevice() {
-            const ua = navigator.userAgent || "";
-            return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        }
-
-        function updateMailtoLink() {
-            const report = generateReportJson();
-            const subject = encodeURIComponent(`DAILY_REPORT | ${report.employee.id} | ${report.reportDate}`);
-            let emailBody;
-
-            if (isIOSDevice()) {
-                // iOS mailto URLs are easily truncated. Use the share/attachment button for the complete report.
-                emailBody = buildEmailSummary(report) +
-                    "\n\nFor the complete JSON, use the Share JSON Attachment button and attach/share the generated file.";
-            } else {
-                // Android/default mail clients generally handle the compact JSON body used by the original version.
-                emailBody = JSON.stringify(report);
-            }
-
-            const mailto = `mailto:${getDestinationMailbox()}?subject=${subject}&body=${encodeURIComponent(emailBody)}`;
-            document.getElementById("btn-email").setAttribute("href", mailto);
-        }
-
-        async function openGmailCompose() {
-            if (!isSigned) return;
-
-            const report = generateReportJson();
+        function makeReportFile(report, mimeType) {
             const jsonText = JSON.stringify(report, null, 2);
-            const filename = `daily-report-${report.employee.id}-${report.reportDate}.json`;
-            const file = new File([jsonText], filename, { type: "application/json" });
-            const subjectText = `DAILY_REPORT | ${report.employee.id} | ${report.reportDate}`;
-            const summary = buildEmailSummary(report);
+            const safeEmployeeId = report.employee.id.replace(/[^a-zA-Z0-9_-]+/g, "-") || "employee";
+            const filename = `daily-report-${safeEmployeeId}-${report.reportDate}.json`;
+            return new File([jsonText], filename, { type: mimeType });
+        }
 
-            // Best option on iPhone/iPad and modern Android: native share sheet with the JSON file.
-            // The employee can select Apple Mail, Gmail, Zoho Mail, or another installed mail app.
+        function canShareFile(file) {
+            if (!navigator.share) return false;
+            if (!navigator.canShare) return true;
+            try { return navigator.canShare({ files: [file] }); }
+            catch (e) { return false; }
+        }
+
+        async function shareJsonAttachment(event) {
+            if (event) event.preventDefault();
+            if (!validateReportForm()) return;
+
+            const button = document.getElementById("btn-share-json");
+            const originalLabel = button.innerHTML;
+            button.disabled = true;
+            button.textContent = "Preparing attachment…";
+
             try {
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: subjectText,
-                        text: `Send this report to ${getDestinationMailbox()}.\n\n${summary}`
-                    });
+                const report = generateReportJson();
+                const subjectText = `DAILY_REPORT | ${report.employee.id} | ${report.reportDate}`;
+                const summary = buildEmailSummary(report);
+
+                // Prefer the correct JSON MIME type. Some Android browser/mail-app
+                // combinations reject application/json in Web Share, so retry the
+                // same .json file as text/plain, which Gmail commonly accepts.
+                const candidates = [
+                    makeReportFile(report, "application/json"),
+                    makeReportFile(report, "text/plain")
+                ];
+
+                let selectedFile = null;
+                for (const candidate of candidates) {
+                    if (canShareFile(candidate)) {
+                        selectedFile = candidate;
+                        break;
+                    }
+                }
+
+                if (!selectedFile || !navigator.share) {
+                    alert("This Android browser does not support sharing generated files as attachments. Open the GitHub Pages HTTPS link in the latest Google Chrome, then try again. No file was downloaded.");
                     return;
                 }
+
+                await navigator.share({
+                    files: [selectedFile],
+                    title: subjectText,
+                    text: `Recipient: ${report.destinationEmail}\n\n${summary}`
+                });
             } catch (err) {
                 if (err && err.name === "AbortError") return;
-                console.warn("File sharing failed; using email fallback.", err);
+                console.error("JSON attachment sharing failed:", err);
+                alert("The mail application did not accept the generated attachment. Update Chrome and the selected mail app, then retry from the HTTPS GitHub Pages URL.");
+            } finally {
+                button.disabled = false;
+                button.innerHTML = originalLabel;
             }
-
-            // Fallback: download the JSON and open a short email draft.
-            downloadJson();
-            const subject = encodeURIComponent(subjectText);
-            const body = encodeURIComponent(
-                `${summary}\n\nAttach the downloaded file named:\n${filename}`
-            );
-            window.location.href = `mailto:${getDestinationMailbox()}?subject=${subject}&body=${body}`;
-        }
-
-        function downloadJson() {
-            if (!isSigned) return;
-
-            const report = generateReportJson();
-            const dateStr = report.reportDate;
-            const empId = report.employee.id;
-            
-            const blob = new Blob([JSON.stringify(report, null, 2)], {type: "application/json;charset=utf-8"});
-            const url = URL.createObjectURL(blob);
-            
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `daily-report-${empId}-${dateStr}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function copyJson() {
-            if (!isSigned) return;
-
-            const report = generateReportJson();
-            const text = JSON.stringify(report, null, 2);
-
-            navigator.clipboard.writeText(text).then(() => {
-                alert("JSON daily update payload copied to clipboard!");
-            }).catch(err => {
-                alert("Failed to copy JSON: " + err);
-            });
         }
     </script>
 </body>
